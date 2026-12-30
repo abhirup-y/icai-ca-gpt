@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reset password · ICAI CA GPT</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';</script>
+<style>
+  body{display:flex;flex-direction:column;min-height:100vh;background:
+    radial-gradient(900px 500px at 15% -10%, color-mix(in srgb, var(--brand) 13%, transparent), transparent 70%), var(--bg)}
+  .wrap{flex:1;display:grid;place-items:center;padding:30px 18px}
+  .card{width:100%;max-width:392px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);
+        box-shadow:var(--shadow);padding:34px 30px 28px}
+  .mark{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px}
+  .mark img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:14px;padding:6px;box-shadow:var(--shadow-sm)}
+  .mark h1{font-size:19px;margin:13px 0 3px}
+  .mark p{margin:0;font-size:12.5px;color:var(--muted)}
+  form{display:flex;flex-direction:column;gap:14px}
+  .strength{height:4px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:-5px}
+  .strength div{height:100%;width:0;background:var(--bad);transition:width .2s,background .2s}
+  button[type=submit]{margin-top:4px;padding:11px;font-size:14px}
+  .msg{min-height:19px;font-size:12.5px;text-align:center;margin:0}
+  .links{text-align:center;font-size:12.5px;margin-top:4px}
+  .links a{color:var(--muted);text-decoration:none}
+  .links a:hover{color:var(--text)}
+  footer{padding:18px;text-align:center;font-size:11.5px;color:var(--muted);border-top:1px solid var(--border-soft)}
+  footer b{color:var(--text-dim);font-weight:600}
+  .theme-fab{position:fixed;top:16px;right:16px}
+  .done{display:none;text-align:center}
+  .done .tick{width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,transparent);
+              border:1px solid color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok);
+              display:grid;place-items:center;font-size:26px;margin:0 auto 14px}
+</style>
+</head>
+<body>
+<label class="theme-toggle theme-fab" title="Switch between light and dark">
+  <input type="checkbox" id="themeToggle" aria-label="Dark mode">
+  <span class="tt-track">
+    <span class="tt-thumb"></span>
+    <span class="tt-ic tt-sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+    <span class="tt-ic tt-moon"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+  </span>
+</label>
+<div class="wrap">
+  <div class="card">
+    <div class="mark">
+      <img src="/logo.png" alt="ICAI">
+      <h1>Choose a new password</h1>
+      <p id="sub">Set a new password for your ICAI CA GPT account</p>
+    </div>
+
+    <form id="f">
+      <label class="field"><span>New password (minimum 8 characters)</span>
+        <input id="np" type="password" autocomplete="new-password" minlength="8" required autofocus>
+      </label>
+      <div class="strength"><div id="bar"></div></div>
+      <label class="field"><span>Confirm new password</span>
+        <input id="cf" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button class="btn btn-primary" type="submit" id="go">Update password</button>
+      <p class="msg err" id="msg" role="alert"></p>
+      <div class="links"><a href="/login">← Back to sign in</a></div>
+    </form>
+
+    <div class="done" id="done">
+      <div class="tick">✓</div>
+      <p style="margin:0 0 18px;font-size:14px;color:var(--text-dim)">Your password has been updated. You can sign in with it now.</p>
+      <a class="btn btn-primary" href="/login" style="padding:11px 22px;text-decoration:none">Go to sign in</a>
+    </div>
+  </div>
+</div>
+<footer>Developed by the <b>AI Committee, ICAI</b> · All rights reserved 2026</footer>
+<script>
+const $ = id => document.getElementById(id);
+
+// Light is the default; the switch turns dark mode on.
+const themeToggle = $('themeToggle');
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeToggle.checked = t === 'dark';
+  localStorage.setItem('theme', t);
+}
+applyTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+themeToggle.addEventListener('change', () => applyTheme(themeToggle.checked ? 'dark' : 'light'));
+
+const token = new URLSearchParams(location.search).get('token') || '';
+if (!token) {
+  $('f').style.display = 'none';
+  $('sub').textContent = 'This link is missing its code. Ask for a new reset email.';
+}
+
+const np = $('np'), bar = $('bar');
+np.addEventListener('input', () => {
+  const v = np.value;
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (v.length >= 12) score++;
+  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+  if (/\d/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  bar.style.width = (score / 5 * 100) + '%';
+  bar.style.background = score <= 2 ? 'var(--bad)' : score === 3 ? 'var(--warn)' : 'var(--ok)';
+});
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('msg'), btn = $('go');
+  msg.className = 'msg err';
+  msg.textContent = '';
+  if (np.value !== $('cf').value) { msg.textContent = 'The passwords do not match'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Updating…';
+  try {
+    const r = await fetch('/api/reset', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password: np.value }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not update the password');
+    $('f').style.display = 'none';
+    $('sub').textContent = 'All set';
+    $('done').style.display = 'block';
+  } catch (x) {
+    msg.textContent = x.message;
+    btn.disabled = false;
+    btn.textContent = 'Update password';
+  }
+});
+</script>
+</body>
+</html>

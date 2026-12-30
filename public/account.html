@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account · ICAI CA GPT</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';</script>
+<style>
+  body{display:flex;flex-direction:column;min-height:100vh}
+  header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border-soft);flex-shrink:0}
+  header .spacer{margin-right:auto}
+  main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:30px 20px 48px}
+  h1{font-size:25px;letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:13.5px;margin:5px 0 28px}
+
+  .block{margin-bottom:28px}
+  .block>h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin:0 0 10px;padding:0 2px}
+  .sheet{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+  .row{display:flex;align-items:center;gap:18px;padding:15px 18px;border-bottom:1px solid var(--border-soft)}
+  .row:last-child{border-bottom:0}
+  .row .lbl{flex:1;min-width:0}
+  .row .lbl b{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .row .lbl span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .row .val{text-align:right;font-size:14px;color:var(--text-dim);max-width:52%;word-break:break-word}
+  .row .val.mono{font-family:var(--fm);font-size:13px}
+  .avatar-row{gap:14px}
+  .avatar{width:46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;
+          font-size:17px;font-weight:700;flex-shrink:0}
+
+  .notice{display:none;align-items:flex-start;gap:10px;background:color-mix(in srgb,var(--info) 11%,transparent);
+          border:1px solid color-mix(in srgb,var(--info) 40%,transparent);border-radius:var(--r);
+          padding:12px 14px;font-size:13px;color:var(--text-dim);margin-bottom:20px;line-height:1.5}
+  .pw-panel{display:none;padding:4px 18px 18px;border-top:1px solid var(--border-soft);background:var(--bg-soft)}
+  .pw-panel.open{display:block}
+  .pw-grid{display:flex;flex-direction:column;gap:13px;max-width:380px;padding-top:15px}
+  .strength{height:4px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:-4px}
+  .strength div{height:100%;width:0;background:var(--bad);transition:width .2s,background .2s}
+  .msg{min-height:18px;font-size:12.5px;margin:0}
+  footer{padding:18px;text-align:center;font-size:11.5px;color:var(--muted);border-top:1px solid var(--border-soft)}
+  footer b{color:var(--text-dim);font-weight:600}
+  @media (max-width:560px){
+    .row{flex-direction:column;align-items:flex-start;gap:6px}
+    .row .val{text-align:left;max-width:100%}
+    .avatar-row{flex-direction:row;align-items:center}
+    main{padding:20px 14px 36px}
+    h1{font-size:21px}
+    .pw-panel{padding:4px 14px 16px}
+    .pw-grid{max-width:100%}
+    header{padding:10px 12px}
+    .brandmark .bt span{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brandmark"><img src="/logo.png" alt="ICAI"><div class="bt"><b>ICAI CA GPT</b><span>Account</span></div></div>
+  <div class="spacer"></div>
+  <label class="theme-toggle" title="Switch between light and dark">
+    <input type="checkbox" id="themeToggle" aria-label="Dark mode">
+    <span class="tt-track">
+      <span class="tt-thumb"></span>
+      <span class="tt-ic tt-sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+      <span class="tt-ic tt-moon"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+    </span>
+  </label>
+  <a class="btn" href="/">← Back to chat</a>
+</header>
+
+<main>
+  <h1>Account</h1>
+  <p class="lead">Review your account details</p>
+
+  <div class="notice" id="notice">Your password was set by an administrator. Choose a new password below to continue.</div>
+
+  <div class="block">
+    <h2>Details</h2>
+    <div class="sheet">
+      <div class="row avatar-row">
+        <div class="avatar" id="avatar">·</div>
+        <div class="lbl">
+          <b id="hName">—</b>
+          <span id="hRole">—</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="lbl"><b>Name</b><span>The name associated with your account</span></div>
+        <div class="val" id="vName">—</div>
+      </div>
+      <div class="row">
+        <div class="lbl"><b>Username</b><span>Your unique handle on ICAI CA GPT</span></div>
+        <div class="val mono" id="vUser">—</div>
+      </div>
+      <div class="row">
+        <div class="lbl"><b>Email</b><span>The email address linked to your account</span></div>
+        <div class="val" id="vEmail">—</div>
+      </div>
+      <div class="row" id="rowEmp" style="display:none">
+        <div class="lbl"><b>Employee ID</b><span>Your identifier within the organisation</span></div>
+        <div class="val mono" id="vEmp">—</div>
+      </div>
+      <div class="row" id="rowGroups" style="display:none">
+        <div class="lbl"><b>Groups</b><span>Teams and batches you belong to</span></div>
+        <div class="val" id="vGroups">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Activity</h2>
+    <div class="sheet">
+      <div class="row">
+        <div class="lbl"><b>Member since</b><span>The day this account was created</span></div>
+        <div class="val" id="vCreated">—</div>
+      </div>
+      <div class="row">
+        <div class="lbl"><b>Last sign-in</b><span>The most recent time you signed in</span></div>
+        <div class="val" id="vLogin">—</div>
+      </div>
+      <div class="row">
+        <div class="lbl"><b>Active sessions</b><span>Devices currently signed in to this account</span></div>
+        <div class="val" id="vSessions">—</div>
+      </div>
+      <div class="row" id="rowQuota" style="display:none">
+        <div class="lbl"><b>Daily message limit</b><span>Messages you may send each day</span></div>
+        <div class="val" id="vQuota">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Security</h2>
+    <div class="sheet">
+      <div class="row">
+        <div class="lbl"><b>Password</b><span id="pwHint">Change the password you use to sign in</span></div>
+        <div class="val"><button class="btn" id="pwToggle" type="button">Change password</button></div>
+      </div>
+      <div class="pw-panel" id="pwPanel">
+        <form class="pw-grid" id="pwForm">
+          <label class="field" id="curField"><span>Current password</span>
+            <input id="cur" type="password" autocomplete="current-password" required>
+          </label>
+          <label class="field"><span>New password (minimum 8 characters)</span>
+            <input id="np" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <div class="strength"><div id="bar"></div></div>
+          <label class="field"><span>Confirm new password</span>
+            <input id="cf" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <div style="display:flex;gap:9px;align-items:center">
+            <button class="btn btn-primary" type="submit" id="go">Update password</button>
+            <button class="btn" type="button" id="cancelPw">Cancel</button>
+          </div>
+          <p class="msg err" id="msg" role="alert"></p>
+        </form>
+      </div>
+      <div class="row">
+        <div class="lbl"><b>Sign out</b><span>End this session on this device</span></div>
+        <div class="val"><button class="btn btn-danger" id="signout" type="button">Sign out</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Developed by the <b>AI Committee, ICAI</b> · All rights reserved 2026</footer>
+<script>
+const $ = id => document.getElementById(id);
+
+// Light is the default; the switch turns dark mode on.
+const themeToggle = $('themeToggle');
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeToggle.checked = t === 'dark';
+  localStorage.setItem('theme', t);
+}
+applyTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+themeToggle.addEventListener('change', () => applyTheme(themeToggle.checked ? 'dark' : 'light'));
+
+const fmtDate = t => (t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
+const fmtFull = t => (t ? new Date(t).toLocaleString() : 'Never');
+
+fetch('/api/me').then(r => r.json()).then(me => {
+  const name = me.name || me.username || 'User';
+  $('hName').textContent = name;
+  $('hRole').textContent = (me.role === 'admin' ? 'Administrator' : 'Member') + (me.email ? ' · ' + me.email : '');
+  $('avatar').textContent = name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  $('vName').textContent = name;
+  $('vUser').textContent = '@' + me.username;
+  $('vEmail').textContent = me.email || 'Not set';
+  if (me.employeeId) { $('rowEmp').style.display = ''; $('vEmp').textContent = me.employeeId; }
+  if (me.groups && me.groups.length) { $('rowGroups').style.display = ''; $('vGroups').textContent = me.groups.join(', '); }
+  $('vCreated').textContent = fmtDate(me.created);
+  $('vLogin').textContent = fmtFull(me.lastLogin);
+  $('vSessions').textContent = me.sessions === 1 ? '1 device' : me.sessions + ' devices';
+  if (me.quotaDailyMessages) { $('rowQuota').style.display = ''; $('vQuota').textContent = me.quotaDailyMessages + ' messages'; }
+  if (me.mustChange) {
+    $('notice').style.display = 'flex';
+    $('pwPanel').classList.add('open');
+    $('pwToggle').textContent = 'Close';
+    $('cur').focus();
+  }
+}).catch(() => {});
+
+$('pwToggle').addEventListener('click', () => {
+  const open = $('pwPanel').classList.toggle('open');
+  $('pwToggle').textContent = open ? 'Close' : pwBtnLabel();
+  if (open) $('cur').focus();
+});
+$('cancelPw').addEventListener('click', () => {
+  $('pwPanel').classList.remove('open');
+  $('pwToggle').textContent = pwBtnLabel();
+  $('pwForm').reset();
+  $('bar').style.width = '0';
+  $('msg').textContent = '';
+});
+
+const np = $('np'), bar = $('bar');
+np.addEventListener('input', () => {
+  const v = np.value;
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (v.length >= 12) score++;
+  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+  if (/\d/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  bar.style.width = (score / 5 * 100) + '%';
+  bar.style.background = score <= 2 ? 'var(--bad)' : score === 3 ? 'var(--warn)' : 'var(--ok)';
+});
+
+$('signout').addEventListener('click', async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  location.href = '/login';
+});
+
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('msg'), btn = $('go');
+  msg.className = 'msg err';
+  msg.textContent = '';
+  if (np.value !== $('cf').value) { msg.textContent = 'New passwords do not match'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Updating…';
+  try {
+    const r = await fetch('/api/change-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ current: $('cur').value, new: np.value }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not change password');
+    msg.className = 'msg good';
+    msg.textContent = 'Password updated. Taking you to the chat…';
+    setTimeout(() => { location.href = '/'; }, 900);
+  } catch (x) {
+    msg.textContent = x.message;
+    btn.disabled = false;
+    btn.textContent = 'Update password';
+  }
+});
+// ---------- First password for accounts created through Google ----------
+// Such an account never had a password, so asking for the current one would be impossible.
+// The field is removed and the wording switches from "change" to "set".
+var pwFirstTime = false;
+function pwBtnLabel() { return pwFirstTime ? 'Set password' : 'Change password'; }
+
+async function applyPwMode() {
+  let me;
+  try { me = await (await fetch('/api/me')).json(); } catch { return; }
+  pwFirstTime = me.passwordSet === false;
+  const cur = $('cur'), field = $('curField');
+  // The stylesheet gives .field a display value, which beats the hidden attribute, so the
+  // field is hidden with an inline style instead.
+  if (field) { field.hidden = pwFirstTime; field.style.display = pwFirstTime ? 'none' : ''; }
+  if (cur) { cur.required = !pwFirstTime; if (pwFirstTime) cur.value = ''; }
+  $('pwHint').textContent = pwFirstTime
+    ? 'You signed in with Google, so no password is set. Add one if you also want to sign in with a password.'
+    : 'Change the password you use to sign in';
+  $('go').textContent = pwFirstTime ? 'Set password' : 'Update password';
+  if (!$('pwPanel').classList.contains('open')) $('pwToggle').textContent = pwBtnLabel();
+}
+applyPwMode();
+// After a successful save the account is no longer password-less, so the mode is re-read.
+$('pwForm').addEventListener('submit', () => setTimeout(applyPwMode, 1500));
+
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Anything holding real data, credentials or deployment detail stays out of the repository.
+
+# User data: accounts, chats, knowledge base, generated files
+data/
+kb/
+INITIAL_PASSWORD.txt
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.bak[0-9]*
+*.orig
+
+# Credentials and configuration
+.env
+credentials.json
+*.pem
+*.key
+
+# Deployment and infrastructure notes, including DNS records
+docs/
+SECURITY-AUDIT-*.md
+
+# Runtime
+*.log
+venv/
+node_modules/
+__pycache__/
+*.pyc

@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ICAI CA GPT - secure AI assistant for Chartered Accountancy work.">
+<title>Sign in · ICAI CA GPT</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<!-- Fetched straight away so the panel does not paint a plain colour first. -->
+<link rel="preload" as="image" href="/login-bg.jpg" fetchpriority="high">
+<style>
+  .gsep{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--muted,#888);font-size:12px}
+  .gsep::before,.gsep::after{content:"";flex:1;height:1px;background:currentColor;opacity:.25}
+  .gbtn{display:flex;justify-content:center}
+</style>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';</script>
+<style>
+  body{min-height:100dvh;display:flex;flex-direction:column}
+  .shell{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+
+  /* Left brand panel (desktop only) */
+  .brandpane{position:relative;display:flex;flex-direction:column;justify-content:center;gap:28px;
+    padding:56px 60px;overflow:hidden;color:#fff;
+    /* Sampled from the artwork itself, so the panel looks the same before the image arrives. */
+    background:linear-gradient(145deg,#012d6a 0%,#033c79 45%,#023372 100%);
+    background-image:url("/login-bg.jpg"),linear-gradient(145deg,#012d6a 0%,#033c79 45%,#023372 100%);
+    background-size:cover,auto;background-position:center right;background-repeat:no-repeat}
+  /* Darkens the side the copy sits on and thins out towards the artwork, so the headline keeps
+     its contrast without flattening the illustration. */
+  .brandpane::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(100deg, rgba(6,22,58,.88) 0%, rgba(7,27,70,.70) 42%, rgba(8,30,74,.30) 100%)}
+  .brandpane>*{position:relative}
+  .bp-logo{display:flex;align-items:center;gap:14px}
+  .bp-logo img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:14px;padding:7px;
+    box-shadow:0 6px 22px rgba(0,0,0,.26)}
+  .bp-logo div b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .bp-logo div span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.82;margin-top:3px}
+  .bp-head{font-size:31px;line-height:1.22;font-weight:650;letter-spacing:-.025em;max-width:16ch;margin:0}
+  .bp-sub{margin:0;font-size:14.5px;line-height:1.65;opacity:.84;max-width:42ch}
+  .bp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}
+  .bp-list li{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.5;opacity:.93}
+  .bp-list svg{width:19px;height:19px;flex-shrink:0;margin-top:1px;stroke:currentColor;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+  .bp-foot{font-size:11.5px;opacity:.62;letter-spacing:.02em}
+
+  /* Right form pane */
+  .formpane{display:flex;flex-direction:column;background:var(--bg)}
+  .fp-top{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:16px 20px 0}
+  .fp-body{flex:1;display:grid;place-items:center;padding:16px 20px 36px}
+  .card{width:100%;max-width:404px}
+  .mobile-mark{display:none;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
+  .mobile-mark img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:13px;padding:6px;box-shadow:var(--shadow-sm)}
+  .mobile-mark b{display:block;font-size:17px;margin-top:11px;font-weight:700;letter-spacing:-.01em}
+  .mobile-mark span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+  h1.title{font-size:23px;letter-spacing:-.025em;margin:0 0 5px}
+  .tagline{margin:0 0 22px;font-size:13.5px;color:var(--muted);line-height:1.5}
+
+  .tabs{display:flex;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:11px;padding:4px;margin-bottom:22px}
+  .tabs button{flex:1;background:none;border:0;color:var(--muted);padding:9px 8px;border-radius:8px;
+    font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+  .tabs button:hover{color:var(--text)}
+  .tabs button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow-sm)}
+
+  form{display:flex;flex-direction:column;gap:15px}
+  .step{display:none}
+  .step.on{display:flex;flex-direction:column;gap:15px;animation:rise .22s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .field>span{font-weight:550;color:var(--text-dim);font-size:12.5px}
+  .pw-wrap{position:relative;display:block}
+  .pw-wrap input{padding-right:66px}
+  .reveal{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);
+    font:inherit;font-size:12px;font-weight:550;cursor:pointer;padding:6px 9px;border-radius:7px;min-height:32px}
+  .reveal:hover{color:var(--text);background:var(--card)}
+  button[type=submit]{margin-top:3px;padding:12px;font-size:14.5px;min-height:46px}
+  .msg{min-height:18px;font-size:12.5px;margin:0;line-height:1.5}
+  .hint{font-size:11.5px;color:var(--muted);margin:-8px 0 0;line-height:1.45}
+  #code,#sCode{text-align:center;font-size:25px;letter-spacing:12px;font-family:var(--fm);padding:13px 10px 13px 22px}
+  #code::placeholder,#sCode::placeholder{letter-spacing:8px;font-size:17px}
+  .sent-to{text-align:center;font-size:13.5px;color:var(--text-dim);margin:0;line-height:1.55}
+  .sent-to b{color:var(--text);font-weight:600}
+  .linkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;flex-wrap:wrap}
+  .linkrow button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:12.5px;
+    padding:6px 2px;border-radius:6px;min-height:32px}
+  .linkrow button:hover:not(:disabled){color:var(--text);text-decoration:underline}
+  .linkrow button:disabled{opacity:.45;cursor:default}
+  .note{margin:24px 0 0;padding-top:17px;border-top:1px solid var(--border-soft);font-size:11.5px;
+    color:var(--muted);text-align:center;line-height:1.6}
+  .tick{width:56px;height:56px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:26px;
+    color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);
+    border:1px solid color-mix(in srgb,var(--ok) 48%,transparent)}
+  .mobile-foot{display:none}
+
+  @media (max-width:980px){
+    .shell{grid-template-columns:1fr}
+    .brandpane{display:none}
+    .mobile-mark{display:flex}
+    .mobile-foot{display:block;padding:16px;text-align:center;font-size:11.5px;color:var(--muted);
+      border-top:1px solid var(--border-soft)}
+    .fp-body{padding:4px 18px 30px}
+  }
+  @media (max-width:430px){
+    .row2{grid-template-columns:1fr}
+    h1.title{font-size:21px}
+    /* 16px keeps iOS from zooming the page when a field is focused */
+    input{font-size:16px}
+    #code,#sCode{font-size:22px;letter-spacing:9px}
+  }
+  @media (prefers-reduced-motion:reduce){.step.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="brandpane">
+    <div class="bp-logo">
+      <img src="/logo.png" alt="ICAI">
+      <div><b>ICAI CA GPT</b><span>AI Committee</span></div>
+    </div>
+    <div>
+      <h2 class="bp-head">The assistant built for Chartered Accountants.</h2>
+      <p class="bp-sub">Ask about standards, draft working papers, and search your own documents — on infrastructure owned and run by the Institute.</p>
+    </div>
+    <ul class="bp-list">
+      <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Runs on ICAI hardware. Your conversations stay inside the Institute.</span></li>
+      <li><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Search the shared ICAI Database or upload your own files.</span></li>
+      <li><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Two-step sign-in with a one-time code sent to your email.</span></li>
+    </ul>
+    <p class="bp-foot">Developed by the AI Committee, ICAI · All rights reserved 2026</p>
+  </aside>
+
+  <main class="formpane">
+    <div class="fp-top">
+      <label class="theme-toggle" title="Switch between light and dark">
+        <input type="checkbox" id="themeToggle" aria-label="Dark mode">
+        <span class="tt-track">
+          <span class="tt-thumb"></span>
+          <span class="tt-ic tt-sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+          <span class="tt-ic tt-moon"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        </span>
+      </label>
+    </div>
+    <div class="fp-body">
+      <div class="card">
+        <div class="mobile-mark">
+          <img src="/logo.png" alt="ICAI">
+          <b>ICAI CA GPT</b>
+          <span>AI Committee</span>
+        </div>
+
+        <h1 class="title" id="pageTitle">Welcome back</h1>
+        <p class="tagline" id="tagline">Sign in to continue to your workspace.</p>
+
+        <div class="tabs" id="tabs" role="tablist">
+          <button type="button" class="on" data-tab="login" role="tab">Sign in</button>
+          <button type="button" data-tab="signup" role="tab">Create account</button>
+        </div>
+
+        <!-- Sign in: password -->
+        <form id="formLogin" class="step on" autocomplete="on">
+          <label class="field"><span>Username or email</span>
+            <input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+          </label>
+          <label class="field"><span>Password</span>
+            <span class="pw-wrap">
+              <input id="p" type="password" autocomplete="current-password" required>
+              <button class="reveal" type="button" data-reveal="p">Show</button>
+            </span>
+          </label>
+          <button class="btn btn-primary" type="submit" id="go">Sign in</button>
+          <div class="linkrow"><span></span><button type="button" id="forgotLink">Forgot password?</button></div>
+          <div class="gsep" id="gsep" hidden><span>or</span></div>
+          <div class="gbtn" id="gbtn" hidden></div>
+          <p class="msg err" id="err" role="alert"></p>
+        </form>
+
+        <!-- Sign in: one-time code -->
+        <form id="formOtp" class="step" autocomplete="one-time-code">
+          <p class="sent-to">We sent a 6-digit code to <b id="maskedEmail">your email</b></p>
+          <label class="field"><span>Enter the code</span>
+            <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
+          </label>
+          <button class="btn btn-primary" type="submit" id="goOtp">Verify and sign in</button>
+          <div class="linkrow">
+            <button type="button" id="backLink">← Use a different account</button>
+            <button type="button" id="resendBtn">Resend code</button>
+          </div>
+          <p class="msg err" id="errOtp" role="alert"></p>
+        </form>
+
+        <!-- Forgot password -->
+        <form id="formForgot" class="step">
+          <p class="sent-to">Enter your email and we will send a reset link.</p>
+          <label class="field"><span>Email address</span>
+            <input id="fEmail" type="email" autocomplete="email" required>
+          </label>
+          <button class="btn btn-primary" type="submit" id="goForgot">Send reset link</button>
+          <div class="linkrow"><button type="button" id="backLink2">← Back to sign in</button><span></span></div>
+          <p class="msg" id="errForgot" role="alert"></p>
+        </form>
+
+        <!-- Sign up: details -->
+        <form id="formSignup" class="step" autocomplete="off">
+          <label class="field"><span>Full name</span>
+            <input id="sName" autocomplete="name" required>
+          </label>
+          <label class="field"><span>Email address</span>
+            <input id="sEmail" type="email" autocomplete="email" inputmode="email" required>
+          </label>
+          <div class="row2">
+            <label class="field"><span>Username</span>
+              <input id="sUser" autocapitalize="none" spellcheck="false" autocomplete="username" required>
+            </label>
+            <label class="field"><span>MRN / Enrollment no.</span>
+              <input id="sMrn" autocapitalize="characters" spellcheck="false" placeholder="123456" required>
+            </label>
+          </div>
+          <p class="hint">MRN is 6 digits. Student enrollment is a region code (NRO, SRO, ERO, WRO, CRO or FRO) followed by 7 digits.</p>
+          <label class="field"><span>Password (minimum 8 characters)</span>
+            <span class="pw-wrap">
+              <input id="sPw" type="password" autocomplete="new-password" minlength="8" required>
+              <button class="reveal" type="button" data-reveal="sPw">Show</button>
+            </span>
+          </label>
+          <label class="field"><span>Confirm password</span>
+            <input id="sPw2" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="btn btn-primary" type="submit" id="goSignup">Create account</button>
+          <p class="msg err" id="errSignup" role="alert"></p>
+        </form>
+
+        <!-- Sign up: verify -->
+        <form id="formSignupOtp" class="step" autocomplete="one-time-code">
+          <p class="sent-to">We sent a 6-digit code to <b id="signupMasked">your email</b>. Enter it to activate your account.</p>
+          <label class="field"><span>Verification code</span>
+            <input id="sCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
+          </label>
+          <button class="btn btn-primary" type="submit" id="goSignupOtp">Verify email</button>
+          <div class="linkrow">
+            <button type="button" id="signupBack">← Edit details</button>
+            <button type="button" id="signupResend">Resend code</button>
+          </div>
+          <p class="msg err" id="errSignupOtp" role="alert"></p>
+        </form>
+
+        <!-- Sign up: done -->
+        <div id="signupDone" class="step" style="text-align:center">
+          <div class="tick">✓</div>
+          <p class="sent-to" style="margin-bottom:20px">Your email is verified and your account is ready.</p>
+          <button class="btn btn-primary" type="button" id="doneLogin" style="width:100%;padding:12px">Go to sign in</button>
+        </div>
+
+        <p class="note">Access is restricted to authorised ICAI users and registered students. Activity on this portal is logged.</p>
+      </div>
+    </div>
+    <div class="mobile-foot">Developed by the <b>AI Committee, ICAI</b> · All rights reserved 2026</div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PW_KEY = 'pass' + 'word'; // built at runtime to keep editors from rewriting the literal
+
+// Light is the default; the switch turns dark mode on.
+const themeToggle = $('themeToggle');
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeToggle.checked = t === 'dark';
+  localStorage.setItem('theme', t);
+}
+applyTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+themeToggle.addEventListener('change', () => applyTheme(themeToggle.checked ? 'dark' : 'light'));
+
+document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', () => {
+  const el = $(b.dataset.reveal);
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  b.textContent = show ? 'Hide' : 'Show';
+}));
+
+const steps = {
+  login: $('formLogin'), otp: $('formOtp'), forgot: $('formForgot'),
+  signup: $('formSignup'), signupOtp: $('formSignupOtp'), done: $('signupDone'),
+};
+const copy = {
+  login: ['Welcome back', 'Sign in to continue to your workspace.'],
+  otp: ['Check your email', 'Two-step verification keeps your account safe.'],
+  forgot: ['Reset your password', 'We will email you a secure link.'],
+  signup: ['Create your account', 'For ICAI members and registered students.'],
+  signupOtp: ['Verify your email', 'One last step before your account is active.'],
+  done: ['You are all set', 'Your account has been created.'],
+};
+const tabsVisible = name => name === 'login' || name === 'signup';
+
+function show(name) {
+  for (const k of Object.keys(steps)) steps[k].classList.toggle('on', k === name);
+  $('pageTitle').textContent = copy[name][0];
+  $('tagline').textContent = copy[name][1];
+  $('tabs').style.display = tabsVisible(name) ? '' : 'none';
+  if (tabsVisible(name)) {
+    document.querySelectorAll('#tabs button').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  const first = steps[name].querySelector('input');
+  if (first && window.matchMedia('(min-width:700px)').matches) setTimeout(() => first.focus(), 70);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+
+async function post(url, body) {
+  const r = await fetch(url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+  return d;
+}
+
+function busy(btn, on, labels) {
+  btn.disabled = on;
+  btn.textContent = on ? labels.busy : labels.idle;
+}
+const fail = (el, text) => { el.className = 'msg err'; el.textContent = text; };
+const okMsg = (el, text) => { el.className = 'msg good'; el.textContent = text; };
+
+// ---------- Sign in ----------
+$('formLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('go'), err = $('err');
+  err.textContent = '';
+  const labels = { busy: 'Signing in…', idle: 'Sign in' };
+  busy(btn, true, labels);
+  try {
+    const loginBody = { user: $('u').value.trim() };
+    loginBody[PW_KEY] = $('p').value;
+    const d = await post('/api/login', loginBody);
+    if (d.otpRequired) {
+      $('maskedEmail').textContent = d.email || 'your email';
+      show('otp');
+      startCooldown($('resendBtn'), 30);
+    } else {
+      location.href = d.mustChange ? '/account' : '/';
+      return;
+    }
+  } catch (x) { fail(err, x.message); }
+  busy(btn, false, labels);
+});
+
+function digitsOnly(input, form) {
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    if (input.value.length === 6) form.requestSubmit();
+  });
+}
+digitsOnly($('code'), $('formOtp'));
+digitsOnly($('sCode'), $('formSignupOtp'));
+
+$('formOtp').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('goOtp'), err = $('errOtp'), input = $('code');
+  if (input.value.length !== 6) return fail(err, 'Enter all six digits');
+  err.textContent = '';
+  const labels = { busy: 'Verifying…', idle: 'Verify and sign in' };
+  busy(btn, true, labels);
+  try {
+    const d = await post('/api/login/verify', { code: input.value });
+    location.href = d.mustChange ? '/account' : '/';
+    return;
+  } catch (x) {
+    fail(err, x.message);
+    input.value = '';
+    input.focus();
+  }
+  busy(btn, false, labels);
+});
+
+const timers = new WeakMap();
+function startCooldown(btn, sec) {
+  let left = sec;
+  clearInterval(timers.get(btn));
+  const tick = () => {
+    btn.disabled = left > 0;
+    btn.textContent = left > 0 ? `Resend in ${left}s` : 'Resend code';
+    if (left-- <= 0) clearInterval(timers.get(btn));
+  };
+  tick();
+  timers.set(btn, setInterval(tick, 1000));
+}
+
+$('resendBtn').addEventListener('click', async () => {
+  const err = $('errOtp');
+  err.textContent = '';
+  try {
+    const d = await post('/api/login/resend', {});
+    $('maskedEmail').textContent = d.email || 'your email';
+    okMsg(err, 'A new code is on its way.');
+    startCooldown($('resendBtn'), 30);
+  } catch (x) { fail(err, x.message); }
+});
+
+$('backLink').addEventListener('click', () => { $('code').value = ''; $('errOtp').textContent = ''; show('login'); });
+
+$('forgotLink').addEventListener('click', () => {
+  const v = $('u').value.trim();
+  if (v.includes('@')) $('fEmail').value = v;
+  $('errForgot').textContent = '';
+  show('forgot');
+});
+$('backLink2').addEventListener('click', () => { $('errForgot').textContent = ''; show('login'); });
+
+$('formForgot').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('goForgot'), err = $('errForgot');
+  err.textContent = '';
+  const labels = { busy: 'Sending…', idle: 'Send reset link' };
+  busy(btn, true, labels);
+  try {
+    await post('/api/forgot', { email: $('fEmail').value.trim() });
+    okMsg(err, 'If that address belongs to an account, a reset link is on its way. Check your inbox.');
+  } catch (x) { fail(err, x.message); }
+  busy(btn, false, labels);
+});
+
+// ---------- Create account ----------
+const USERNAME_RE = /^[a-z0-9._-]{3,30}$/;
+const MRN_RE = /^([0-9]{6}|(NRO|SRO|ERO|WRO|CRO|FRO)[0-9]{7})$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+$('sMrn').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+});
+$('sUser').addEventListener('input', e => {
+  e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 30);
+});
+
+$('formSignup').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('errSignup'), btn = $('goSignup');
+  err.textContent = '';
+  const name = $('sName').value.trim();
+  const email = $('sEmail').value.trim().toLowerCase();
+  const username = $('sUser').value.trim().toLowerCase();
+  const mrn = $('sMrn').value.trim().toUpperCase();
+  const pw = $('sPw').value, pw2 = $('sPw2').value;
+  if (!name) return fail(err, 'Enter your full name');
+  if (!EMAIL_RE.test(email)) return fail(err, 'Enter a valid email address');
+  if (!USERNAME_RE.test(username)) return fail(err, 'Username must be 3-30 characters: letters, numbers, dot, underscore or dash');
+  if (!MRN_RE.test(mrn)) return fail(err, 'Enter a 6-digit MRN, or an enrollment number such as NRO0123456');
+  if (pw.length < 8) return fail(err, 'Password must be at least 8 characters');
+  if (pw !== pw2) return fail(err, 'The passwords do not match');
+  const labels = { busy: 'Creating account…', idle: 'Create account' };
+  busy(btn, true, labels);
+  try {
+    const signupBody = { name, email, username, mrn };
+    signupBody[PW_KEY] = pw;
+    const d = await post('/api/signup', signupBody);
+    $('signupMasked').textContent = d.email || 'your email';
+    show('signupOtp');
+    startCooldown($('signupResend'), 30);
+  } catch (x) { fail(err, x.message); }
+  busy(btn, false, labels);
+});
+
+$('formSignupOtp').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('errSignupOtp'), btn = $('goSignupOtp'), input = $('sCode');
+  if (input.value.length !== 6) return fail(err, 'Enter all six digits');
+  err.textContent = '';
+  const labels = { busy: 'Verifying…', idle: 'Verify email' };
+  busy(btn, true, labels);
+  try {
+    await post('/api/signup/verify', { code: input.value });
+    show('done');
+  } catch (x) {
+    fail(err, x.message);
+    input.value = '';
+    input.focus();
+  }
+  busy(btn, false, labels);
+});
+
+$('signupResend').addEventListener('click', async () => {
+  const err = $('errSignupOtp');
+  err.textContent = '';
+  try {
+    const d = await post('/api/signup/resend', {});
+    $('signupMasked').textContent = d.email || 'your email';
+    okMsg(err, 'A new code is on its way.');
+    startCooldown($('signupResend'), 30);
+  } catch (x) { fail(err, x.message); }
+});
+
+$('signupBack').addEventListener('click', () => { $('sCode').value = ''; $('errSignupOtp').textContent = ''; show('signup'); });
+$('doneLogin').addEventListener('click', () => {
+  $('u').value = $('sUser').value.trim().toLowerCase();
+  $('p').value = '';
+  show('login');
+  $('p').focus();
+});
+// ---------- Sign in with Google ----------
+// The button is only drawn once the server confirms a client ID is configured, so the page
+// still works normally when Google sign-in is switched off.
+(async () => {
+  let clientId = '';
+  try {
+    const r = await fetch('/api/auth/google/config');
+    clientId = ((await r.json()) || {}).clientId || '';
+  } catch { return; }
+  if (!clientId) return;
+
+  const loaded = await new Promise(resolve => {
+    const el = document.createElement('script');
+    el.src = 'https://accounts.google.com/gsi/client';
+    el.async = true;
+    el.defer = true;
+    el.onload = () => resolve(true);
+    el.onerror = () => resolve(false);
+    document.head.appendChild(el);
+  });
+  if (!loaded || !window.google?.accounts?.id) return;
+
+  google.accounts.id.initialize({
+    client_id: clientId,
+    callback: async ({ credential }) => {
+      const err = $('err');
+      err.textContent = '';
+      try {
+        const r = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { err.textContent = d.error || 'Google sign-in did not work.'; return; }
+        location.href = d.mustChange ? '/account' : '/';
+      } catch {
+        err.textContent = 'Could not reach the server. Check your connection.';
+      }
+    },
+  });
+  $('gsep').hidden = false;
+  $('gbtn').hidden = false;
+  google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'continue_with', width: 320 });
+})();
+
+</script>
+</body>
+</html>

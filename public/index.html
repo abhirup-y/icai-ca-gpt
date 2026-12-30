@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICAI CA GPT</title>
+<link rel="icon" href="/logo.png">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';</script>
+<style>
+  :root{
+    --bg:#1c1f24; --side:#171a1f; --panel:#262a31; --raise:#2f343c; --hover:#2a2f36;
+    --text:#e9ebef; --dim:#c2c8d1; --muted:#9aa2ad;
+    --line:rgba(255,255,255,.11); --line-soft:rgba(255,255,255,.07);
+    --user-bg:#333a44; --accent:#5b93f7;
+    --send-bg:#e9ebef; --send-ink:#1c1f24;
+    --ff:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --fm:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;
+    --r:10px; --r-lg:16px; --r-xl:24px;
+  }
+  [data-theme="light"]{
+    --bg:#fff; --side:#f9f9f9; --panel:#f4f4f4; --raise:#ededed; --hover:#ececec;
+    --text:#1a1a1a; --dim:#4a4a4a; --muted:#737373;
+    --line:rgba(0,0,0,.09); --line-soft:rgba(0,0,0,.06);
+    --user-bg:#f0f0f0; --accent:#2563eb;
+    --send-bg:#1a1a1a; --send-ink:#fff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--ff);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  button,input,textarea,select{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  ::-webkit-scrollbar{width:7px;height:7px}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:7px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app{display:flex;height:100%;overflow:hidden}
+
+  /* ---------- Sidebar ---------- */
+  #side{width:264px;flex-shrink:0;background:var(--side);display:flex;flex-direction:column;
+        border-right:1px solid var(--line-soft);transition:margin-left .22s ease}
+  .app.collapsed #side{margin-left:-264px}
+  .side-top{padding:10px 10px 6px;display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:4px 4px}
+  .brand img{width:26px;height:26px;object-fit:contain;background:#fff;border-radius:7px;padding:2px;flex-shrink:0}
+  .brand b{font-size:14px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+  .ic{display:grid;place-items:center;width:32px;height:32px;border:0;background:none;color:var(--dim);
+      border-radius:8px;cursor:pointer;flex-shrink:0;transition:background .14s,color .14s}
+  .ic:hover{background:var(--hover);color:var(--text)}
+  .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .new-chat{display:flex;align-items:center;gap:9px;width:calc(100% - 20px);margin:4px 10px 8px;padding:9px 11px;
+            background:none;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;font-size:13.5px;font-weight:500;
+            transition:background .14s,border-color .14s}
+  .new-chat:hover{background:var(--hover)}
+  .new-chat svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .side-search{padding:0 10px 8px}
+  .side-search input{width:100%;background:var(--panel);border:1px solid transparent;border-radius:var(--r);
+                     padding:8px 11px;font-size:13px;outline:none;transition:border-color .14s}
+  .side-search input:focus{border-color:var(--line)}
+  .side-search input::placeholder{color:var(--muted)}
+  .side-scroll{flex:1;overflow-y:auto;padding:0 10px 10px}
+  .grp{font-size:11px;font-weight:650;color:var(--muted);letter-spacing:.03em;padding:12px 8px 5px}
+  .item{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:var(--r);cursor:pointer;
+        font-size:13.5px;color:var(--dim);transition:background .14s,color .14s}
+  .item:hover{background:var(--hover);color:var(--text)}
+  .item.on{background:var(--panel);color:var(--text)}
+  .item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item button{background:none;border:0;color:var(--muted);cursor:pointer;opacity:0;padding:2px;border-radius:5px;
+               display:grid;place-items:center;transition:opacity .14s,color .14s}
+  .item:hover button,.item button:focus-visible{opacity:1}
+  .item button:hover{color:#f87171}
+  .item button svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+  .side-label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:650;
+              color:var(--muted);letter-spacing:.03em;padding:14px 8px 6px;margin-top:6px;border-top:1px solid var(--line-soft)}
+  .drop-zone{display:block;cursor:pointer;color:var(--muted);font-size:12.5px;padding:11px;border-radius:var(--r);
+             border:1px dashed var(--line);text-align:center;transition:border-color .14s,color .14s,background .14s}
+  .drop-zone:hover{color:var(--text);border-color:var(--accent);background:var(--hover)}
+  .drop-zone small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+  #side.drag{outline:2px dashed var(--accent);outline-offset:-6px}
+  .kbstatus{font-size:11.5px;color:var(--muted);padding:6px 8px 0;line-height:1.45;word-break:break-word}
+  .kbprog{padding:7px 8px 0}
+  .actions{position:relative}
+  .doc-card{display:flex;align-items:center;gap:11px;margin:12px 0 4px;padding:11px 14px;max-width:420px;
+    border:1px solid var(--border,#ddd);border-radius:12px;background:var(--panel,#fff);
+    text-decoration:none;color:inherit;transition:background .15s ease,border-color .15s ease}
+  .doc-card:hover{background:var(--hover,rgba(0,0,0,.05));border-color:var(--accent,#1a56db)}
+  .doc-ico{display:flex;width:34px;height:34px;flex:none;align-items:center;justify-content:center;
+    border-radius:9px;background:var(--accent,#1a56db);color:#fff}
+  .doc-ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+  .doc-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .doc-text b{font-size:13.5px;font-weight:620;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc-text small{font-size:11.5px;color:var(--muted,#777)}
+  .doc-warn{margin:10px 0 4px;font-size:12.5px;color:#b4341f}
+  .export-menu{position:absolute;bottom:calc(100% + 6px);left:0;z-index:40;display:flex;flex-direction:column;
+    min-width:184px;padding:5px;border:1px solid var(--border,#ddd);border-radius:10px;
+    background:var(--panel,#fff);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  /* `.actions button` later in this sheet sizes the icon buttons to a 29px square. These entries
+     live inside that same container, so the selector has to outrank it and restate the whole box,
+     otherwise each label is squeezed into the square and the lines collide. */
+  .actions .export-menu button{display:block;width:100%;height:auto;min-width:0;
+    text-align:left;white-space:nowrap;padding:9px 12px;border:0;background:none;color:inherit;
+    font-family:inherit;font-size:13px;line-height:1.35;border-radius:6px;cursor:pointer}
+  .actions .export-menu button:hover{background:var(--hover,rgba(0,0,0,.06));color:inherit}
+  .actions .export-menu button[disabled]{opacity:.55;cursor:default}
+  .kbbar{height:4px;border-radius:999px;background:var(--hover);overflow:hidden}
+  .kbbar-fill{height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .2s ease}
+  /* Server-side indexing reports no percentage, so the bar sweeps rather than showing a made-up number. */
+  .kbprog.working .kbbar-fill{width:38%;animation:kbsweep 1.1s ease-in-out infinite}
+  @keyframes kbsweep{0%{margin-left:-38%}100%{margin-left:100%}}
+  #kbList .item{font-size:12.5px}
+  .side-foot{padding:8px 10px;border-top:1px solid var(--line-soft);position:relative}
+  .user-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;background:none;border:0;
+            border-radius:var(--r);cursor:pointer;text-align:left;transition:background .14s}
+  .user-btn:hover{background:var(--hover)}
+  .av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;
+      font-size:11.5px;font-weight:700;flex-shrink:0}
+  .user-btn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+  .menu{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
+        padding:6px;box-shadow:0 10px 38px rgba(0,0,0,.4);display:none;z-index:60;min-width:214px}
+  .menu.open{display:block;animation:pop .14s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .menu a,.menu button,.menu label{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;background:none;border:0;
+                       border-radius:9px;cursor:pointer;font-size:13.5px;text-decoration:none;color:var(--text);text-align:left}
+  .menu a:hover,.menu button:hover,.menu label:hover{background:var(--hover)}
+  /* Sun / moon pill toggle inside the account menu */
+  .menu label .sw{margin-left:auto;flex-shrink:0;display:inline-flex;position:relative}
+  .menu label input{position:absolute;opacity:0;width:0;height:0}
+  .tt-track{position:relative;display:inline-flex;align-items:center;width:60px;height:29px;border-radius:999px;
+            background:var(--raise);border:1px solid var(--line);box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+  .tt-thumb{position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;
+            box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .24s cubic-bezier(.4,0,.2,1)}
+  .tt-ic{position:relative;z-index:1;flex:1;display:grid;place-items:center;height:100%;transition:color .2s,opacity .2s}
+  .tt-ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .menu label input:not(:checked)+.tt-track .tt-sun{color:#f5a623;opacity:1}
+  .menu label input:not(:checked)+.tt-track .tt-moon{color:var(--muted);opacity:.6}
+  .menu label input:checked+.tt-track .tt-thumb{transform:translateX(31px)}
+  .menu label input:checked+.tt-track .tt-sun{color:var(--muted);opacity:.55}
+  .menu label input:checked+.tt-track .tt-moon{color:#4b5563;opacity:1}
+  .menu hr{border:0;border-top:1px solid var(--line-soft);margin:5px 2px}
+  #userMenu{bottom:60px;left:10px;right:10px}
+
+  /* ---------- Main column ---------- */
+  .col{flex:1;display:flex;flex-direction:column;min-width:0}
+  .top{display:flex;align-items:center;gap:6px;padding:9px 14px;flex-shrink:0;position:relative}
+  .model-btn{display:flex;align-items:center;gap:7px;padding:7px 11px;background:none;border:0;border-radius:9px;
+             cursor:pointer;font-size:14.5px;font-weight:600;letter-spacing:-.01em;max-width:46vw}
+  .model-btn:hover{background:var(--hover)}
+  .model-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .model-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;opacity:.6;flex-shrink:0}
+  #modelMenu{top:48px;left:46px;max-height:320px;overflow-y:auto}
+  #modelMenu button.sel{background:var(--hover);font-weight:600}
+  .spacer{margin-left:auto}
+
+  main{flex:1;overflow-y:auto;padding:8px 16px 0}
+  #chat{max-width:780px;margin:0 auto;padding-bottom:12px}
+
+  /* Empty state */
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52vh;text-align:center;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .empty img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:14px;padding:5px;margin-bottom:16px}
+  .empty h2{font-size:27px;font-weight:650;margin:0 0 6px;letter-spacing:-.025em}
+  .empty p{margin:0;color:var(--muted);font-size:14px}
+  .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px;margin-top:30px;width:100%;max-width:640px}
+  .chips button{text-align:left;padding:13px 15px;background:none;border:1px solid var(--line);border-radius:var(--r-lg);
+                cursor:pointer;font-size:13.5px;line-height:1.45;color:var(--dim);transition:background .14s,border-color .14s,color .14s}
+  .chips button:hover{background:var(--hover);border-color:var(--line);color:var(--text)}
+  .chips button b{display:block;color:var(--text);font-weight:600;margin-bottom:2px;font-size:13.5px}
+
+  /* Messages */
+  .msg{padding:14px 0;animation:rise .2s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .msg.user{display:flex;justify-content:flex-end}
+  .msg.user .bubble{background:var(--user-bg);border-radius:var(--r-xl);padding:11px 17px;max-width:76%;
+                    white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;font-size:14.5px}
+  .msg.user .file-tag{font-size:12px;opacity:.75;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+  .msg.bot .head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .msg.bot .head img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
+  .msg.bot .head b{font-size:13.5px;font-weight:650}
+  .bubble{line-height:1.68}
+  .bot .bubble{font-size:15px}
+  .bubble p{margin:0 0 .85em}.bubble p:last-child{margin-bottom:0}
+  .bubble h3,.bubble h4,.bubble h5{margin:1.3em 0 .5em;font-size:1.06em;font-weight:650}
+  .bubble h3:first-child,.bubble h4:first-child{margin-top:0}
+  .bubble ul,.bubble ol{margin:.4em 0 .9em 1.3em;padding:0}
+  .bubble li{margin:.3em 0}
+  .bubble li::marker{color:var(--muted)}
+  .bubble a{color:var(--accent)}
+  .bubble hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
+  .bubble code{background:var(--panel);padding:2px 6px;border-radius:5px;font-size:.88em;font-family:var(--fm)}
+  .code{margin:1em 0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+  .code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;
+             background:var(--raise);font-size:11.5px;color:var(--muted);font-family:var(--fm)}
+  .code-copy{background:none;border:0;color:var(--muted);cursor:pointer;font-size:11.5px;padding:2px 7px;border-radius:5px}
+  .code-copy:hover{background:var(--hover);color:var(--text)}
+  .code pre{margin:0;padding:13px 14px;overflow-x:auto}
+  .code pre code{background:none;padding:0;font-size:12.8px;line-height:1.6}
+  .bubble .tbl{overflow-x:auto;margin:1em 0;border:1px solid var(--line);border-radius:var(--r)}
+  .bubble table{border-collapse:collapse;width:100%;font-size:13.5px}
+  .bubble th,.bubble td{border-bottom:1px solid var(--line);padding:9px 13px;vertical-align:top;text-align:left}
+  .bubble th{background:var(--panel);font-weight:650}
+  .bubble tbody tr:last-child td{border-bottom:0}
+  details.think{margin-bottom:11px;font-size:13px;color:var(--dim);background:var(--panel);
+                border-radius:var(--r);padding:9px 13px}
+  details.think summary{cursor:pointer;user-select:none;color:var(--muted);font-size:12.5px}
+  details.think div{white-space:pre-wrap;border-left:2px solid var(--line);padding:8px 0 2px 12px;margin-top:9px;line-height:1.6}
+  .cursor::after{content:"";display:inline-block;width:8px;height:15px;background:var(--text);
+                 margin-left:3px;vertical-align:-2px;animation:blink 1.05s steps(2) infinite;border-radius:1px}
+  @keyframes blink{50%{opacity:0}}
+  .actions{display:flex;gap:3px;margin-top:11px;opacity:0;transition:opacity .16s}
+  .msg.bot:hover .actions,.actions:focus-within{opacity:1}
+  .actions.show{opacity:1}
+  .actions button{display:grid;place-items:center;width:29px;height:29px;background:none;border:0;border-radius:7px;
+                  color:var(--muted);cursor:pointer;transition:background .14s,color .14s}
+  .actions button:hover{background:var(--hover);color:var(--text)}
+  .actions svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .meta{font-size:11.5px;color:var(--muted);margin-top:7px;font-variant-numeric:tabular-nums}
+  .err{color:#f87171}
+
+  /* Composer */
+  .dock{padding:6px 16px 10px;flex-shrink:0}
+  .composer{max-width:780px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+            border-radius:var(--r-xl);padding:10px 12px 9px;transition:border-color .16s}
+  .composer:focus-within{border-color:var(--muted)}
+  .file-chip{display:none;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-bottom:8px;
+             background:var(--raise);border-radius:999px;padding:5px 7px 5px 13px;width:fit-content;max-width:100%}
+  .file-chip.show{display:flex}
+  .file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-chip button{background:none;border:0;color:var(--muted);cursor:pointer;padding:2px;border-radius:50%;display:grid;place-items:center}
+  .file-chip button:hover{color:#f87171}
+  .file-chip svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  #input{width:100%;resize:none;min-height:26px;max-height:210px;background:transparent;border:0;outline:none;
+         padding:4px 4px 2px;font-size:15px;line-height:1.6}
+  #input::placeholder{color:var(--muted)}
+  .bar{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .tog{display:flex;align-items:center;gap:6px;padding:6px 11px;background:none;border:1px solid var(--line);
+       border-radius:999px;cursor:pointer;font-size:12.5px;color:var(--muted);transition:all .14s}
+  .tog:hover{color:var(--text);background:var(--hover)}
+  .tog.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+          background:color-mix(in srgb,var(--accent) 13%,transparent)}
+  .tog svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .attach-ic{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;cursor:pointer;
+             color:var(--muted);transition:background .14s,color .14s}
+  .attach-ic:hover{background:var(--hover);color:var(--text)}
+  .attach-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #file,#kbFile{display:none}
+  #send{display:grid;place-items:center;width:33px;height:33px;border:0;border-radius:50%;background:var(--send-bg);
+        color:var(--send-ink);cursor:pointer;margin-left:auto;transition:opacity .14s,transform .08s}
+  #send:disabled{opacity:.3;cursor:default}
+  #send:not(:disabled):hover{opacity:.85}
+  #send:active{transform:scale(.94)}
+  #send svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  #send.stop svg{fill:currentColor;stroke:none}
+  .disclaimer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px}
+
+  .backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45}
+  .backdrop.on{display:block}
+  @media (max-width:860px){
+    #side{position:fixed;inset:0 auto 0 0;z-index:50;margin-left:-264px}
+    .app:not(.collapsed) #side{margin-left:0}
+    .app.collapsed #side{margin-left:-264px}
+    /* Only one burger is visible at a time: the header one when the sidebar is hidden, the sidebar one when it is open. */
+    #chat,.composer{max-width:100%}
+    .model-btn{max-width:52vw}
+    main{padding:6px 12px 0}
+    .dock{padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
+    .msg.user .bubble{max-width:88%}
+    .empty{min-height:42vh;margin-top:0}
+    .empty h2{font-size:22px}
+    .chips{grid-template-columns:1fr}
+  }
+  /* Keep the composer controls on one line by dropping the toggle labels first */
+  @media (max-width:520px){
+    .bar{gap:5px}
+    .tog{padding:7px 10px;gap:0}
+    .tog .lbl{display:none}
+    #send,.attach-ic{width:36px;height:36px}
+    .bubble{font-size:14.5px}
+    #input{font-size:16px}
+    .disclaimer{font-size:10.5px}
+  }
+  /* One burger at a time on every screen: header when sidebar is hidden, sidebar button when open. */
+  .app:not(.collapsed) #openSide{visibility:hidden}
+  .app.collapsed #closeSide{display:none}
+</style>
+</head>
+<body>
+<div class="app collapsed-none" id="app">
+  <aside id="side">
+    <div class="side-top">
+      <div class="brand"><img src="/logo.png" alt="ICAI"><b>ICAI CA GPT</b></div>
+      <button class="ic" id="closeSide" title="Hide sidebar" aria-label="Hide sidebar">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+    <button class="new-chat" id="newChat">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New chat
+    </button>
+    <div class="side-search"><input id="searchChats" type="search" placeholder="Search chats" aria-label="Search chats"></div>
+    <div class="side-scroll">
+      <div id="chatGroups"></div>
+      <div class="side-label">Knowledge base</div>
+      <label class="drop-zone" for="kbFile">＋ Add files<small>PDF · Word · Excel · Images · Text</small></label>
+      <input type="file" id="kbFile" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.json,.jsonl,.log,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff">
+      <div class="kbprog" id="kbProg" hidden><div class="kbbar"><div class="kbbar-fill" id="kbBar"></div></div></div>
+      <div class="kbstatus" id="kbStatus"></div>
+      <div id="kbList"></div>
+    </div>
+    <div class="side-foot">
+      <button class="user-btn" id="userBtn">
+        <span class="av" id="avatar">·</span>
+        <span class="nm" id="userName">Loading…</span>
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;opacity:.6"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="menu" id="userMenu">
+        <label for="themeToggle"><span>Appearance</span><span class="sw">
+          <input type="checkbox" id="themeToggle" aria-label="Dark mode">
+          <span class="tt-track">
+            <span class="tt-thumb"></span>
+            <span class="tt-ic tt-sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+            <span class="tt-ic tt-moon"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          </span>
+        </span></label>
+        <button id="exportBtn">⤓ Export this chat</button>
+        <a href="/account">⚙ Account</a>
+        <a href="/admin" id="adminLink" style="display:none">▦ Admin console</a>
+        <hr>
+        <button id="logout">⏻ Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="col">
+    <div class="top">
+      <button class="ic" id="openSide" title="Show sidebar" aria-label="Show sidebar">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="model-btn" id="modelBtn" aria-haspopup="true" aria-expanded="false">
+        <span id="modelName">Loading…</span>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="menu" id="modelMenu"></div>
+      <div class="spacer"></div>
+      <button class="ic" id="newChatTop" title="New chat" aria-label="New chat">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <main id="main">
+      <div id="chat"></div>
+    </main>
+
+    <div class="dock">
+      <div class="composer">
+        <div class="file-chip" id="fileChip">
+          <span id="fileName"></span>
+          <button id="clearFile" title="Remove file" aria-label="Remove file"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <textarea id="input" rows="1" placeholder="Message ICAI CA GPT…" aria-label="Message"></textarea>
+        <div class="bar">
+          <label class="attach-ic" for="file" title="Attach a PDF, Word, Excel, image or text file">
+            <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </label>
+          <input type="file" id="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.json,.jsonl,.log,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.py,.js,.html,.xml,.sql">
+          <button class="tog" id="kbToggle" aria-pressed="false" title="Use the knowledge base for answers">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="lbl">Knowledge</span>
+          </button>
+          <button class="tog" id="icaiToggle" aria-pressed="false" title="Search the shared ICAI Database">
+            <svg viewBox="0 0 24 24"><path d="M12 2 3 7l9 5 9-5-9-5zM3 17l9 5 9-5M3 12l9 5 9-5"/></svg>
+            <span class="lbl">ICAI Database</span>
+          </button>
+          <button class="tog" id="webToggle" aria-pressed="false" title="Search the web for current information">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            <span class="lbl">Web search</span>
+          </button>
+          <button class="tog" id="thinkToggle" aria-pressed="false" title="Show the model's reasoning">
+            <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-4 10.47V17h8v-3.53A6 6 0 0 0 12 3zM10 21h4"/></svg>
+            <span class="lbl">Thinking</span>
+          </button>
+          <button id="send" title="Send" aria-label="Send">
+            <svg viewBox="0 0 24 24" id="sendIcon"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="disclaimer">AI-generated answers may contain errors. Verify important information. · Developed by the AI Committee, ICAI</div>
+    </div>
+  </div>
+</div>
+<div class="backdrop" id="backdrop"></div>
+<script src="/app.js"></script>
+</body>
+</html>
